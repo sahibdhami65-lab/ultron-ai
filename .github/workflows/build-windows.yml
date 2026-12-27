@@ -64,6 +64,6 @@ jobs:
         with:
           name: ULTRON-AI-Windows-Release
           path: |
-            release/portable/ULTRON.exe
-            release/installer/ULTRON-Setup.exe
+            release/ULTRON.exe
+            release/ULTRON-Setup.exe
             release/checksums.txt

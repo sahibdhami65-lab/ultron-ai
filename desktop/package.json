@@ -35,10 +35,10 @@
       ]
     },
     "portable": {
-      "artifactName": "portable/ULTRON.exe"
+      "artifactName": "ULTRON.exe"
     },
     "nsis": {
-      "artifactName": "installer/ULTRON-Setup.exe",
+      "artifactName": "ULTRON-Setup.exe",
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "perMachine": false,
