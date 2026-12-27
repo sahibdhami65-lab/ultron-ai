@@ -1,0 +1,55 @@
+{
+  "name": "ultron-ai-desktop",
+  "version": "1.0.0",
+  "description": "ULTRON AI Windows Desktop Personal AI Assistant",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win nsis portable"
+  },
+  "build": {
+    "appId": "com.ultron.ai.desktop",
+    "productName": "ULTRON AI",
+    "directories": {
+      "output": "../release"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "assets/**/*",
+      "renderer/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "../backend/dist/ultron-backend",
+        "to": "backend",
+        "filter": ["**/*"]
+      }
+    ],
+    "win": {
+      "icon": "assets/ultron.ico",
+      "signAndEditExecutable": false,
+      "target": [
+        { "target": "portable", "arch": ["x64"] },
+        { "target": "nsis", "arch": ["x64"] }
+      ]
+    },
+    "portable": {
+      "artifactName": "portable/ULTRON.exe"
+    },
+    "nsis": {
+      "artifactName": "installer/ULTRON-Setup.exe",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "installerIcon": "assets/ultron.ico",
+      "uninstallerIcon": "assets/ultron.ico"
+    }
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  }
+}

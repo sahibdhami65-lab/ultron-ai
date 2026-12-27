@@ -1,0 +1,69 @@
+name: Build ULTRON AI Windows Executable
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install backend dependencies, test, and build PyInstaller sidecar
+        working-directory: backend
+        run: |
+          python -m venv .venv
+          .\.venv\Scripts\python.exe -m pip install --upgrade pip
+          .\.venv\Scripts\pip.exe install -r requirements.txt pyinstaller
+          .\.venv\Scripts\pytest.exe -v
+          .\.venv\Scripts\pyinstaller.exe --noconfirm ultron.spec
+
+      - name: Install frontend dependencies, typecheck, and build production bundle
+        working-directory: frontend
+        run: |
+          npm install
+          npm run typecheck
+          npm run build
+
+      - name: Copy frontend production bundle into desktop/renderer
+        shell: pwsh
+        run: |
+          if (Test-Path "desktop\renderer") { Remove-Item -Path "desktop\renderer" -Recurse -Force }
+          Copy-Item -Path "frontend\dist" -Destination "desktop\renderer" -Recurse
+
+      - name: Package ULTRON.exe (portable) and ULTRON-Setup.exe (installer)
+        working-directory: desktop
+        run: |
+          npm install
+          npm run build:win
+
+      - name: Generate SHA-256 checksums
+        shell: pwsh
+        run: |
+          Get-ChildItem -Path release -Filter "*.exe" -Recurse | ForEach-Object {
+            $hash = (Get-FileHash -Path $_.FullName -Algorithm SHA256).Hash
+            "$hash  $($_.FullName)"
+          } | Out-File -FilePath release\checksums.txt -Encoding ascii
+
+      - name: Upload Windows Release Artifacts (.exe)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ULTRON-AI-Windows-Release
+          path: |
+            release/portable/ULTRON.exe
+            release/installer/ULTRON-Setup.exe
+            release/checksums.txt
