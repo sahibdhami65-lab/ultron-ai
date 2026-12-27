@@ -5,6 +5,9 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: write
+
 jobs:
   build-windows:
     runs-on: windows-latest
@@ -67,3 +70,14 @@ jobs:
             release/ULTRON.exe
             release/ULTRON-Setup.exe
             release/checksums.txt
+
+      - name: Publish EXEs to GitHub Release v1.0.0
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view v1.0.0 2>$null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create v1.0.0 --title "ULTRON AI v1.0.0 (Windows 64-bit)" --notes "Native Windows 64-bit release of ULTRON AI."
+          }
+          gh release upload v1.0.0 release/ULTRON.exe release/ULTRON-Setup.exe release/checksums.txt --clobber
